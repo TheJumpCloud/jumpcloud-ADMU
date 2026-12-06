@@ -11,18 +11,18 @@ on:
 jobs:
   Check-If-Merged:
     if: github.event.pull_request.merged == true
-    runs-on: ubuntu-latest
+    runs-on: arc-linux-lite-arm64
     steps:
       - name: Check if Merged
         run: echo {GITHUB_HEAD_REF} merged into master
   Filter-Branch:
-    runs-on: ubuntu-latest
+    runs-on: arc-linux-lite-arm64
     if: contains(github.event.pull_request.labels.*.name, 'ADMU')
     steps:
       - run: echo "Building JumpCloud Module 'ADMU'"
   Check-PR-Labels:
     needs: ["Filter-Branch", "Check-If-Merged"]
-    runs-on: ubuntu-latest
+    runs-on: arc-linux-lite
     outputs:
       RELEASE_TYPE: ${{ steps.validate.outputs.RELEASE_TYPE }}
     steps:
@@ -63,7 +63,7 @@ jobs:
     runs-on: Windows-2022
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Setup PowerShell Module Cache
         id: cacher
         uses: actions/cache@v4
@@ -111,7 +111,7 @@ jobs:
     needs: ["Setup-Build-Dependencies", "Check-PR-Labels"]
     environment: Production
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/cache@v4
         with:
           path: "/home/runner/.local/share/powershell/Modules/"
@@ -152,9 +152,9 @@ jobs:
     needs: [Build-Sign-ADMU]
     outputs:
       RELEASE_TAG: ${{ steps.validate-tag.outputs.RELEASE_TAG }}
-    runs-on: ubuntu-latest
+    runs-on: arc-linux-lite
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Download ADMU artifact
         uses: actions/download-artifact@v4
         with:
@@ -175,7 +175,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   Trigger-Repository-Dispatch:
     needs: ["Draft-GH-Release"]
-    runs-on: ubuntu-latest
+    runs-on: arc-linux-lite
     steps:
       - name: Dispatch Private Repository Build (API)
         run: |
@@ -188,13 +188,13 @@ jobs:
   Manual-Approval-Release:
     needs: ["Draft-GH-Release"]
     environment: PublishToPSGallery
-    runs-on: ubuntu-latest
+    runs-on: arc-linux-lite-arm64
     steps:
       - name: Manual Approval for Release
         run: echo "Awaiting approval from required reviewers before continuing"
   Deploy-Nupkg:
     needs: [Manual-Approval-Release, Build-Sign-ADMU]
-    runs-on: ubuntu-latest
+    runs-on: arc-linux
     steps:
       - name: Download ADMU artifact
         uses: actions/download-artifact@v4
